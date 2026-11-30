@@ -6,7 +6,7 @@ on:
       - ".github/workflows/sync-china-rules.yml"
   workflow_dispatch:
   schedule:
-    - cron: "37 */6 * * *"
+    - cron: "37 0 * * *"
 
 permissions:
   contents: write
