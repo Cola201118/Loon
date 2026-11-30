@@ -26,7 +26,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p rules/China
+          mkdir -p /tmp
           python3 <<'PY'
           from datetime import datetime, timezone
           from urllib.request import urlopen
@@ -48,7 +48,7 @@ jobs:
                   raise RuntimeError(f"Upstream source is empty: {name}")
 
               # Keep every upstream input as its own raw subscription file.
-              with open("rules/China/" + name, "w", encoding="utf-8") as raw_file:
+              with open("/tmp/" + name, "w", encoding="utf-8") as raw_file:
                   raw_file.write(text)
 
               entries = [
@@ -130,7 +130,7 @@ jobs:
           import re
           sources = ("ChinaMax.list", "ChinaMax_Domain.list", "ChinaASN.list", "Lan.list")
           for name in sources:
-              path = Path("rules/China") / name
+              path = Path("/tmp") / name
               if not path.is_file() or path.stat().st_size == 0:
                   raise SystemExit(f"Missing or empty source file: {path}")
           path = Path("rules/China.list")
@@ -173,10 +173,10 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add rules/China/ChinaMax.list rules/China/ChinaMax_Domain.list rules/China/ChinaASN.list rules/China/Lan.list rules/China.list
+          git add rules/China.list
           if git diff --cached -I '^# UPDATED:' --quiet; then
             echo "No upstream rule changes (timestamp-only differences ignored)."
-            git restore --source=HEAD --staged --worktree -- rules/China/ChinaMax.list rules/China/ChinaMax_Domain.list rules/China/ChinaASN.list rules/China/Lan.list rules/China.list
+            git restore --source=HEAD --staged --worktree -- rules/China.list
             exit 0
           fi
           git commit -m "Sync upstream China rules"
