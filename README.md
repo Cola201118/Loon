@@ -1,35 +1,33 @@
 # Loon 规则整理
 
-本仓库用于个人规则整理、去重和维护脚本。第三方规则由原作者维护，本仓库不再镜像或托管 B7（blackmatrix7）的规则文件。
+本仓库维护个人规则整理脚本，并生成供 Loon 直接订阅的合并规则。
 
-## B7 上游规则
+## Proxy 合并订阅
 
-以下链接直接指向 B7 的原始 Loon 规则。规则内容、更新与可用性均以上游仓库为准：
+Loon 订阅地址：
 
-| 规则 | B7 原始链接 |
-|---|---|
-| Proxy | https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Proxy/Proxy.list |
-| Proxy_Domain | https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Proxy/Proxy_Domain.list |
-| GitHub | https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/GitHub/GitHub.list |
-| Google | https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Google/Google.list |
-| Telegram | https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Telegram/Telegram.list |
-| Instagram | https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Instagram/Instagram.list |
-| Twitter | https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Twitter/Twitter.list |
-| Steam | https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Steam/Steam.list |
+`https://raw.githubusercontent.com/Cola201118/Loon/main/rules/Proxy.list`
 
-上游项目：[blackmatrix7 / ios_rule_script](https://github.com/blackmatrix7/ios_rule_script)
+GitHub Actions 每 6 小时执行一次：
+1. 临时拉取 B7 的 Loon 规则源；
+2. 合并 Proxy、Proxy_Domain、GitHub、Google、Telegram、Instagram、Twitter、Steam；
+3. 将 Proxy_Domain 转换为 Loon 的 DOMAIN / DOMAIN-SUFFIX 格式；
+4. 去重、排序，并排除本仓库 AI 与 Apple 规则中已有的重复项；
+5. 仅将最终生成的 `rules/Proxy.list` 更新到仓库，不保存单独的 B7 上游文件。
 
-## 本地规则整理脚本
+也可在 GitHub Actions 页面手动运行 **Sync merged Proxy rules**。订阅内容随上游更新，具体以最近一次成功运行及提交为准。
 
-`scripts/merge_proxy_rules.py` 会从上游获取上述规则，执行格式转换、去重、排序，并排除本仓库 AI 与 Apple 规则中的重复项。
+## B7 上游
 
-本地生成合并文件（结果只写入本地当前目录，不会自动上传）：
+规则源来自 [blackmatrix7 / ios_rule_script](https://github.com/blackmatrix7/ios_rule_script)。本仓库脚本仅在 Actions 运行环境中临时获取源文件。
+
+## 本地生成
+
+在仓库目录执行：
 
 ```bash
-python3 scripts/merge_proxy_rules.py > Proxy.list
+python3 scripts/merge_proxy_rules.py > rules/Proxy.list
 ```
-
-GitHub Actions 每 6 小时检查上游文件并在运行日志中输出统计信息，不会把上游规则下载副本或合并结果提交到本仓库。
 
 ## 感谢
 
