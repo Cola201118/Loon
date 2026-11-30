@@ -31,7 +31,7 @@ jobs:
 
       - name: Commit updated subscription only when changed
         run: |
-          if git diff --quiet -- rules/Proxy.list; then
+          if [ -z "$(git status --porcelain -- rules/Proxy.list)" ]; then
             echo "Proxy.list is unchanged."
             exit 0
           fi
