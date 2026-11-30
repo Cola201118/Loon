@@ -28,17 +28,17 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl --fail --location --silent --show-error "https://raw.githubusercontent.com/poohyeban/loon-rules/main/rules/OpenAI/OpenAI-NoResolve.list" -o rules/AI/OpenAI-NoResolve.list
-          curl --fail --location --silent --show-error "https://raw.githubusercontent.com/VPSDance/ai-proxy-rules/main/rules/loon/google-ai.list" -o rules/AI/Gemini.list
-          test -s rules/AI/OpenAI-NoResolve.list
-          test -s rules/AI/Gemini.list
+          curl --fail --location --silent --show-error "https://raw.githubusercontent.com/poohyeban/loon-rules/main/rules/OpenAI/OpenAI-NoResolve.list" -o /tmp/OpenAI-NoResolve.list
+          curl --fail --location --silent --show-error "https://raw.githubusercontent.com/VPSDance/ai-proxy-rules/main/rules/loon/google-ai.list" -o /tmp/Gemini.list
+          test -s /tmp/OpenAI-NoResolve.list
+          test -s /tmp/Gemini.list
           {
             echo "# AI rules (OpenAI + Gemini + Grok + Muse, deduplicated)"
             echo "# OpenAI source preserves no-resolve IP rules."
             echo "# Grok/Muse sections are appended after standalone extract."
-            cat rules/AI/OpenAI-NoResolve.list
+            cat /tmp/OpenAI-NoResolve.list
             echo
-            cat rules/AI/Gemini.list
+            cat /tmp/Gemini.list
           } | awk '
             {
               original = $0
@@ -106,8 +106,8 @@ jobs:
               Path(output).write_text("\n".join(output_lines), encoding="utf-8")
               print(f"{title}: extracted {len(rules)} upstream rules")
 
-          extract("Meta AI / Muse / Llama / SAM", "rules/AI/Muse.list", "Muse", "Muse.manual.list")
-          extract("xAI / Grok / Grokipedia", "rules/AI/Grok.list", "Grok", "Grok.manual.list")
+          extract("Meta AI / Muse / Llama / SAM", "/tmp/Muse.list", "Muse", "Muse.manual.list")
+          extract("xAI / Grok / Grokipedia", "/tmp/Grok.list", "Grok", "Grok.manual.list")
           PY
 
           # --- Merge into AI.list: upstream Grok/Muse + local manuals, deduplicated ---
@@ -141,9 +141,9 @@ jobs:
               return out
 
           # Grok: upstream list + local manual (manual is NOT written into Grok.list)
-          grok_added = collect(Path("rules/AI/Grok.list"), Path("rules/AI/Grok.manual.list"))
+          grok_added = collect(Path("/tmp/Grok.list"), Path("rules/AI/Grok.manual.list"))
           # Muse: same pattern for consistency
-          muse_added = collect(Path("rules/AI/Muse.list"), Path("rules/AI/Muse.manual.list"))
+          muse_added = collect(Path("/tmp/Muse.list"), Path("rules/AI/Muse.manual.list"))
 
           blocks = []
           if grok_added:
@@ -217,10 +217,10 @@ jobs:
                       if line.strip() and not line.lstrip().startswith("#")]
 
           for marker, filename in (
-              ("Meta AI / Muse / Llama / SAM", "AI/Muse.list"),
-              ("xAI / Grok / Grokipedia", "AI/Grok.list"),
+              ("Meta AI / Muse / Llama / SAM", "/tmp/Muse.list"),
+              ("xAI / Grok / Grokipedia", "/tmp/Grok.list"),
           ):
-              actual = [line.strip() for line in (Path("rules") / filename).read_text(encoding="utf-8").splitlines()
+              actual = [line.strip() for line in (Path(filename)).read_text(encoding="utf-8").splitlines()
                         if line.strip() and not line.lstrip().startswith("#")]
               expected = upstream_rules(marker)
               if [normalize(x) for x in actual] != [normalize(x) for x in expected]:
@@ -231,13 +231,13 @@ jobs:
               for line in Path("rules/AI.list").read_text(encoding="utf-8").splitlines()
               if line.strip() and not line.lstrip().startswith("#")
           }
-          for filename in ("AI/Grok.list", "AI/Grok.manual.list", "AI/Muse.list", "AI/Muse.manual.list"):
-              for line in (Path("rules") / filename).read_text(encoding="utf-8").splitlines():
+          for filename in ("/tmp/Grok.list", "AI/Grok.manual.list", "/tmp/Muse.list", "AI/Muse.manual.list"):
+              for line in (Path(filename)).read_text(encoding="utf-8").splitlines():
                   if line.strip() and not line.lstrip().startswith("#"):
                       if normalize(line.split("//", 1)[0].strip()) not in ai_rules:
                           raise SystemExit(f"AI.list is missing a rule from {filename}: {line}")
 
-          for name in ("AI.list", "AI/Muse.list", "AI/Grok.list"):
+          for name in ("AI.list", "/tmp/Muse.list", "/tmp/Grok.list"):
               path = Path("rules") / name
               if not path.is_file() or path.stat().st_size == 0:
                   raise SystemExit(f"{name} is missing or empty")
@@ -280,10 +280,10 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add rules/AI.list rules/AI/OpenAI-NoResolve.list rules/AI/Gemini.list rules/AI/Muse.list rules/AI/Grok.list
+          git add rules/AI.list
           if git diff --cached -I '^# UPDATED:' --quiet; then
             echo "No upstream rule changes (timestamp-only differences ignored)."
-            git restore --source=HEAD --staged --worktree -- rules/AI.list rules/AI/OpenAI-NoResolve.list rules/AI/Gemini.list rules/AI/Muse.list rules/AI/Grok.list
+            git restore --source=HEAD --staged --worktree -- rules/AI.list
             exit 0
           fi
           git commit -m "Sync upstream AI rules"
