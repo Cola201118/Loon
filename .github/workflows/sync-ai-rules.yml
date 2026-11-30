@@ -231,14 +231,14 @@ jobs:
               for line in Path("rules/AI.list").read_text(encoding="utf-8").splitlines()
               if line.strip() and not line.lstrip().startswith("#")
           }
-          for filename in ("/tmp/Grok.list", "AI/Grok.manual.list", "/tmp/Muse.list", "AI/Muse.manual.list"):
+          for filename in ("/tmp/Grok.list", "rules/AI/Grok.manual.list", "/tmp/Muse.list", "rules/AI/Muse.manual.list"):
               for line in (Path(filename)).read_text(encoding="utf-8").splitlines():
                   if line.strip() and not line.lstrip().startswith("#"):
                       if normalize(line.split("//", 1)[0].strip()) not in ai_rules:
                           raise SystemExit(f"AI.list is missing a rule from {filename}: {line}")
 
           for name in ("AI.list", "/tmp/Muse.list", "/tmp/Grok.list"):
-              path = Path("rules") / name
+              path = Path(name) if name.startswith("/tmp/") else Path("rules") / name
               if not path.is_file() or path.stat().st_size == 0:
                   raise SystemExit(f"{name} is missing or empty")
               rules = []
