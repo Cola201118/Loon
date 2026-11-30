@@ -1,221 +1,27 @@
-name: Sync upstream Proxy rules
+name: Check and merge upstream Proxy rules
 
 on:
   push:
     paths:
       - ".github/workflows/sync-proxy-rules.yml"
+      - "scripts/merge_proxy_rules.py"
   workflow_dispatch:
   schedule:
     - cron: "47 */6 * * *"
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: loon-rules-sync-${{ github.workflow }}
+  group: loon-proxy-upstream-check
   cancel-in-progress: false
 
 jobs:
-  sync:
+  validate:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
 
-      - name: Download and merge upstream Loon rules
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p rules/Proxy
-          python3 <<'PY'
-          from datetime import datetime, timezone
-          from urllib.request import urlopen
-
-          sources = {
-              "Proxy_Source.list": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Proxy/Proxy.list",
-              "Proxy_Domain.list": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Proxy/Proxy_Domain.list",
-              "GitHub.list": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/GitHub/GitHub.list",
-              "Google.list": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Google/Google.list",
-              "Telegram.list": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Telegram/Telegram.list",
-              "Instagram.list": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Instagram/Instagram.list",
-              "Twitter.list": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Twitter/Twitter.list",
-              "Steam.list": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Steam/Steam.list",
-          }
-
-          rules = []
-          source_counts = {}
-
-          for name, url in sources.items():
-              with urlopen(url, timeout=90) as response:
-                  content = response.read().decode("utf-8")
-              if not content.strip():
-                  raise RuntimeError(f"Upstream source is empty: {name}")
-
-              # Keep the exact upstream file as a separate mirror.
-              with open("rules/Proxy/" + name, "w", encoding="utf-8", newline="\n") as raw_file:
-                  raw_file.write(content)
-
-              entries = [
-                  line.strip()
-                  for line in content.splitlines()
-                  if line.strip() and not line.lstrip().startswith("#")
-              ]
-
-              # Proxy_Domain.list contains domain-set entries rather than Loon rules.
-              # Convert leading-dot entries to suffix matches and bare entries to exact matches.
-              if name == "Proxy_Domain.list":
-                  entries = [
-                      "DOMAIN-SUFFIX," + line[1:] if line.startswith(".")
-                      else "DOMAIN," + line
-                      for line in entries
-                  ]
-
-              if not entries:
-                  raise RuntimeError(f"No rules found in upstream source: {name}")
-              source_counts[name] = len(entries)
-              rules.extend(entries)
-
-          def rule_key(line):
-              parts = [part.strip() for part in line.split(",")]
-              kind = parts[0].upper()
-              value = parts[1] if len(parts) > 1 else ""
-              if kind != "USER-AGENT":
-                  value = value.casefold()
-              options = tuple(part.casefold() for part in parts[2:])
-              return (kind, value, options)
-
-          # AI.list and Apple.list have higher priority in the user's Loon config.
-          # Keep their rules in their own collections and remove exact duplicates from Proxy.
-          preferred_keys = set()
-          for preferred_path in ("rules/AI.list", "rules/Apple.list"):
-              with open(preferred_path, encoding="utf-8") as preferred_file:
-                  for preferred_line in preferred_file:
-                      preferred_line = preferred_line.strip()
-                      if preferred_line and not preferred_line.startswith("#"):
-                          preferred_keys.add(rule_key(preferred_line))
-
-          unique_by_key = {}
-          for line in rules:
-              key = rule_key(line)
-              if key in preferred_keys:
-                  continue
-              unique_by_key.setdefault(key, line)
-          unique = list(unique_by_key.values())
-          if not unique:
-              raise RuntimeError("Generated rule list is empty")
-          malformed = [line for line in unique if "," not in line]
-          if malformed:
-              raise RuntimeError(f"Malformed Loon rules detected: {malformed[:5]}")
-          unique.sort(key=lambda line: (
-              {"DOMAIN": 0, "DOMAIN-SUFFIX": 1, "DOMAIN-KEYWORD": 2, "USER-AGENT": 3, "IP-ASN": 4, "IP-CIDR": 5, "IP-CIDR6": 6}.get(line.split(",", 1)[0].strip().upper(), 99),
-              line.split(",", 1)[1].casefold() if "," in line and not line.startswith("USER-AGENT,") else (line.split(",", 1)[1] if "," in line else ""),
-              line.casefold(),
-          ))
-
-          from collections import Counter
-          type_counts = Counter(line.split(",", 1)[0].strip().upper() for line in unique)
-          generated = [
-              "# NAME: Proxy",
-              "# SOURCE: blackmatrix7/ios_rule_script (Loon)",
-              "# UPDATED: " + datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
-              "# SOURCES: Proxy_Source.list + Proxy_Domain.list + GitHub.list + Google.list + Telegram.list + Instagram.list + Twitter.list + Steam.list",
-              *[f"# {kind}: {type_counts[kind]}" for kind in sorted(type_counts)],
-              "# TOTAL: " + str(len(unique)),
-              "# App rules merged: GitHub + Google + Telegram + Instagram + Twitter + Steam",
-              "# Proxy_Domain entries converted to DOMAIN / DOMAIN-SUFFIX rules",
-              "",
-              *unique,
-              "",
-          ]
-
-          with open("rules/Proxy.list", "w", encoding="utf-8", newline="\n") as output:
-              output.write("\n".join(generated))
-
-          print("Source counts:", source_counts)
-          print("Input rules:", len(rules))
-          print("Duplicates removed:", len(rules) - len(unique))
-          print("Final rules:", len(unique))
-          PY
-
-      - name: Validate generated Proxy rules
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          sources = ("Proxy_Source.list", "Proxy_Domain.list", "GitHub.list", "Google.list", "Telegram.list", "Instagram.list", "Twitter.list", "Steam.list")
-          for name in sources:
-              path = Path("rules/Proxy") / name
-              if not path.is_file() or path.stat().st_size == 0:
-                  raise SystemExit(f"Missing or empty source file: {path}")
-          path = Path("rules/Proxy.list")
-          lines = path.read_text(encoding="utf-8").splitlines()
-          rules = [line.strip() for line in lines if line.strip() and not line.lstrip().startswith("#")]
-          if not rules:
-              raise SystemExit("Proxy.list contains no rules")
-          malformed = [line for line in rules if "," not in line]
-          if malformed:
-              raise SystemExit(f"Malformed Proxy rules: {malformed[:5]}")
-          def key(line):
-              parts = [part.strip() for part in line.split(",")]
-              kind = parts[0].upper()
-              value = parts[1] if len(parts) > 1 else ""
-              if kind != "USER-AGENT":
-                  value = value.casefold()
-              return (kind, value, tuple(part.casefold() for part in parts[2:]))
-          if len({key(line) for line in rules}) != len(rules):
-              raise SystemExit("Proxy.list contains duplicate rules")
-          preferred = set()
-          for preferred_path in ("rules/AI.list", "rules/Apple.list"):
-              preferred_file = Path(preferred_path)
-              if not preferred_file.is_file() or not preferred_file.stat().st_size:
-                  raise SystemExit(f"Missing or empty preferred rule list: {preferred_path}")
-              for raw in preferred_file.read_text(encoding="utf-8").splitlines():
-                  line = raw.strip()
-                  if line and not line.startswith("#"):
-                      preferred.add(key(line))
-          overlap = [line for line in rules if key(line) in preferred]
-          if overlap:
-              raise SystemExit(f"Proxy.list contains rules reserved for AI/Apple: {overlap[:10]}")
-          match = re.search(r"^# TOTAL: (\d+)$", "\n".join(lines), re.M)
-          if not match or int(match.group(1)) != len(rules):
-              raise SystemExit(f"Proxy.list # TOTAL mismatch: actual {len(rules)}")
-          expected = {}
-          for rule in rules:
-              kind = rule.split(",", 1)[0].strip().upper()
-              expected[kind] = expected.get(kind, 0) + 1
-          header_counts = {}
-          for raw in lines:
-              match = re.match(r"^# ([A-Z0-9-]+): (\d+)$", raw)
-              if match and match.group(1) not in ("NAME", "TOTAL", "INPUT", "DEDUPLICATED"):
-                  header_counts[match.group(1)] = int(match.group(2))
-          if header_counts != expected:
-              raise SystemExit(f"Proxy.list per-type counts mismatch: expected {expected}, got {header_counts}")
-          print(f"Proxy.list: {len(rules)} rules; type counts validated")
-          PY
-
-      - name: Commit changes when needed
-        shell: bash
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add rules/Proxy/Proxy_Source.list rules/Proxy/Proxy_Domain.list rules/Proxy/GitHub.list rules/Proxy/Google.list rules/Proxy/Telegram.list rules/Proxy/Instagram.list rules/Proxy/Twitter.list rules/Proxy/Steam.list rules/Proxy.list
-          if git diff --cached -I '^# UPDATED:' --quiet; then
-            echo "No upstream rule changes (timestamp-only differences ignored)."
-            git restore --source=HEAD --staged --worktree -- rules/Proxy/Proxy_Source.list rules/Proxy/Proxy_Domain.list rules/Proxy/GitHub.list rules/Proxy/Google.list rules/Proxy/Telegram.list rules/Proxy/Instagram.list rules/Proxy/Twitter.list rules/Proxy/Steam.list rules/Proxy.list
-            exit 0
-          fi
-          git commit -m "Sync upstream Proxy rules"
-          for attempt in 1 2 3 4 5; do
-            if git pull --rebase origin main && git push; then
-              exit 0
-            fi
-            git rebase --abort >/dev/null 2>&1 || true
-            if [ "$attempt" -lt 5 ]; then
-              sleep "$((attempt * 2))"
-            fi
-          done
-          echo "Unable to push rule updates after 5 attempts."
-          exit 1
+      - name: Fetch, merge and validate upstream rules (no repository copy)
+        run: python3 scripts/merge_proxy_rules.py --stats-only
