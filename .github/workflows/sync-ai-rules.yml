@@ -8,7 +8,7 @@ on:
       - "rules/AI/Muse.manual.list"
   workflow_dispatch:
   schedule:
-    - cron: "27 */6 * * *"
+    - cron: "17 0 * * *"
 
 permissions:
   contents: write
