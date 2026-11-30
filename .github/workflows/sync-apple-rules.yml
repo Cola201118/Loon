@@ -6,7 +6,7 @@ on:
       - ".github/workflows/sync-apple-rules.yml"
   workflow_dispatch:
   schedule:
-    - cron: "17 */6 * * *"
+    - cron: "27 0 * * *"
 
 permissions:
   contents: write
