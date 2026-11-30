@@ -26,25 +26,25 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p rules/Apple
-          curl --fail --location --silent --show-error "https://raw.githubusercontent.com/Kianuni/AppleFlow/main/rules/surge/Siri-Direct.list" -o rules/Apple/Siri.list
-          curl --fail --location --silent --show-error "https://raw.githubusercontent.com/Kianuni/AppleFlow/main/rules/surge/Apple-APNs-Direct.list" -o rules/Apple/Apple-APNs.list
-          curl --fail --location --silent --show-error "https://raw.githubusercontent.com/o-ocn/loon-rules/main/dist/Apple-Direct.lsr" -o rules/Apple/Apple.lsr
-          test -s rules/Apple/Siri.list
-          test -s rules/Apple/Apple-APNs.list
-          test -s rules/Apple/Apple.lsr
+          mkdir -p /tmp
+          curl --fail --location --silent --show-error "https://raw.githubusercontent.com/Kianuni/AppleFlow/main/rules/surge/Siri-Direct.list" -o /tmp/Siri.list
+          curl --fail --location --silent --show-error "https://raw.githubusercontent.com/Kianuni/AppleFlow/main/rules/surge/Apple-APNs-Direct.list" -o /tmp/Apple-APNs.list
+          curl --fail --location --silent --show-error "https://raw.githubusercontent.com/o-ocn/loon-rules/main/dist/Apple-Direct.lsr" -o /tmp/Apple.lsr
+          test -s /tmp/Siri.list
+          test -s /tmp/Apple-APNs.list
+          test -s /tmp/Apple.lsr
           {
             echo "# Apple rules (deduplicated)"
             echo "# Generated from the three upstream sources below."
             echo
-            echo "# ===== rules/Apple/Siri.list ====="
-            cat rules/Apple/Siri.list
+            echo "# ===== /tmp/Siri.list ====="
+            cat /tmp/Siri.list
             echo
-            echo "# ===== rules/Apple/Apple-APNs.list ====="
-            cat rules/Apple/Apple-APNs.list
+            echo "# ===== /tmp/Apple-APNs.list ====="
+            cat /tmp/Apple-APNs.list
             echo
-            echo "# ===== rules/Apple/Apple.lsr ====="
-            cat rules/Apple/Apple.lsr
+            echo "# ===== /tmp/Apple.lsr ====="
+            cat /tmp/Apple.lsr
           } | awk '
             {
               original = $0
@@ -125,10 +125,10 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add rules/Apple.list rules/Apple/Siri.list rules/Apple/Apple-APNs.list rules/Apple/Apple.lsr
+          git add rules/Apple.list
           if git diff --cached -I '^# UPDATED:' --quiet; then
             echo "No upstream rule changes (timestamp-only differences ignored)."
-            git restore --source=HEAD --staged --worktree -- rules/Apple.list rules/Apple/Siri.list rules/Apple/Apple-APNs.list rules/Apple/Apple.lsr
+            git restore --source=HEAD --staged --worktree -- rules/Apple.list
             exit 0
           fi
           git commit -m "Sync upstream Apple rules"
