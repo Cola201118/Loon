@@ -1,17 +1,15 @@
 # NAME: AI
 # SOURCE: OpenAI + Gemini + Grok + Muse
-# UPDATED: 2026-12-03 02:46:23 UTC
+# UPDATED: 2026-12-04 02:38:10 UTC
 # SOURCES: OpenAI-NoResolve.list + Gemini.list + Grok.list + Grok.manual.list + Muse.list + Muse.manual.list
-# DOMAIN: 44
-# DOMAIN-SUFFIX: 66
+# DOMAIN: 41
+# DOMAIN-SUFFIX: 69
 # IP-CIDR: 578
 # TOTAL: 688
 
 # AI rules (OpenAI + Gemini + Grok + Muse, deduplicated and sorted)
 DOMAIN,accounts.x.ai
 DOMAIN,accountscenter.meta.com
-DOMAIN,ai.meta.com
-DOMAIN,aidemos.meta.com
 DOMAIN,alkalicore-pa.clients6.google.com
 DOMAIN,alkalimakersuite-pa.clients6.google.com
 DOMAIN,antigravity-pa.googleapis.com
@@ -51,11 +49,12 @@ DOMAIN,sam2.metademolab.com
 DOMAIN,status.x.ai
 DOMAIN,us.api.x.ai
 DOMAIN,webchannel-alkalimakersuite-pa.clients6.google.com
-DOMAIN,www.aidemos.meta.com
 DOMAIN-SUFFIX,ai.google.dev
+DOMAIN-SUFFIX,ai.meta.com
 DOMAIN-SUFFIX,ai.studio
 DOMAIN-SUFFIX,aicode.googleapis.com
 DOMAIN-SUFFIX,aida.googleapis.com
+DOMAIN-SUFFIX,aidemos.meta.com
 DOMAIN-SUFFIX,aisandbox-pa.googleapis.com
 DOMAIN-SUFFIX,aistudio.google.com
 DOMAIN-SUFFIX,antigravity-unleash.goog
@@ -117,6 +116,7 @@ DOMAIN-SUFFIX,robinfrontend-pa.googleapis.com
 DOMAIN-SUFFIX,sora.com
 DOMAIN-SUFFIX,stitch.withgoogle.com
 DOMAIN-SUFFIX,turn.livekit.cloud
+DOMAIN-SUFFIX,vibes.ai
 DOMAIN-SUFFIX,x.ai
 IP-CIDR,102.37.57.54/32,no-resolve
 IP-CIDR,104.211.223.134/32,no-resolve
