@@ -1,7 +1,6 @@
 # 感谢
 
-- Kianuni
-- o-ocn
+- Kianuni（AppleFlow）
 - blackmatrix7
 - poohyeban
 - VPSDance
