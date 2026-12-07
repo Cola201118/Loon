@@ -1,15 +1,15 @@
 # NAME: Proxy
 # SOURCE: blackmatrix7/ios_rule_script (upstream; not mirrored)
-# GENERATED: 2026-12-07 02:03:35 UTC
+# GENERATED: 2026-12-07 09:56:11 UTC
 # SOURCES: Proxy.list, Proxy_Domain.list, GitHub.list, Google.list, Telegram.list, Instagram.list, Twitter.list, Steam.list
 # DOMAIN: 11
 # DOMAIN-KEYWORD: 33
-# DOMAIN-SUFFIX: 7526
+# DOMAIN-SUFFIX: 7528
 # IP-ASN: 5
 # IP-CIDR: 119
 # IP-CIDR6: 7
 # USER-AGENT: 11
-# TOTAL: 7712
+# TOTAL: 7714
 # Proxy_Domain entries converted to DOMAIN / DOMAIN-SUFFIX
 
 DOMAIN,api.imem.app
@@ -454,6 +454,7 @@ DOMAIN-SUFFIX,appbridge.ca
 DOMAIN-SUFFIX,appbridge.io
 DOMAIN-SUFFIX,appbridge.it
 DOMAIN-SUFFIX,appdownloader.net
+DOMAIN-SUFFIX,apple-dns.net
 DOMAIN-SUFFIX,applecensorship.com
 DOMAIN-SUFFIX,apps5.oingo.com
 DOMAIN-SUFFIX,appshopper.com
@@ -769,6 +770,7 @@ DOMAIN-SUFFIX,blinkx.com
 DOMAIN-SUFFIX,blinw.com
 DOMAIN-SUFFIX,blip.tv
 DOMAIN-SUFFIX,blizzard.com
+DOMAIN-SUFFIX,blobstore.apple.com
 DOMAIN-SUFFIX,blockcast.it
 DOMAIN-SUFFIX,blockcn.com
 DOMAIN-SUFFIX,blockedbyhk.com
