@@ -1,15 +1,15 @@
 # NAME: China
 # SOURCE: blackmatrix7/ios_rule_script (Loon)
-# UPDATED: 2026-11-25 18:50:28 UTC
-# SOURCES: ChinaMax.list + ChinaMax_Domain.list + ChinaASN.list + Lan.list
-# DOMAIN: 280
-# DOMAIN-KEYWORD: 13
-# DOMAIN-SUFFIX: 110319
+# UPDATED: 2026-12-07 09:56:04 UTC
+# SOURCES: ChinaMax.list + ChinaMax_Domain.list + ChinaASN.list + Lan.list + AppleFlow(Siri-Direct + Apple-APNs-Direct)
+# DOMAIN: 283
+# DOMAIN-KEYWORD: 14
+# DOMAIN-SUFFIX: 110323
 # IP-ASN: 1009
-# IP-CIDR: 8258
-# IP-CIDR6: 4316
+# IP-CIDR: 8263
+# IP-CIDR6: 4320
 # USER-AGENT: 65
-# TOTAL: 124260
+# TOTAL: 124277
 # ChinaMax_Domain entries converted to DOMAIN / DOMAIN-SUFFIX rules
 
 DOMAIN,1-fss24-s0.streamhoster.com
@@ -74,6 +74,7 @@ DOMAIN,crl.pki.goog
 DOMAIN,crls.pki.goog
 DOMAIN,d9af5a60.edmonst.net
 DOMAIN,dartsearch-cn.net
+DOMAIN,dejavu.apple.com // Siri 语音识别辅助服务
 DOMAIN,developer.microsoft.com
 DOMAIN,doubleclick-cn.net
 DOMAIN,doubleclick.net
@@ -110,6 +111,7 @@ DOMAIN,hls.wlrn.mobi
 DOMAIN,httpdvb.slave.ttcatv.tv
 DOMAIN,i.pki.goog
 DOMAIN,icecast-ruvr.cdnvideo.ru
+DOMAIN,identity.apple.com // Apple ID 设备身份认证直连
 DOMAIN,images-cn-8.ssl-images-amazon.com
 DOMAIN,images-cn.ssl-images-amazon.com
 DOMAIN,instant.arubanetworks.com
@@ -223,6 +225,7 @@ DOMAIN,rthklive2-lh.akamaihd.net
 DOMAIN,rtvcdn.com.au
 DOMAIN,sdn-global-live-streaming-packager-cache-3qsdn.akamaized.net
 DOMAIN,seb.sason.top
+DOMAIN,sequoia.apple.com // Siri 自然语言服务
 DOMAIN,service.urchin.com
 DOMAIN,setmeup.arubanetworks.com
 DOMAIN,slive.ytn.co.kr
@@ -39784,6 +39787,7 @@ DOMAIN-SUFFIX,guzhenm.com
 DOMAIN-SUFFIX,guzhongtrade.com
 DOMAIN-SUFFIX,guzuci.com
 DOMAIN-SUFFIX,guzwiayz.com
+DOMAIN-SUFFIX,guzzoni.apple.com // Siri & 普通话来电筛选核心语音网关（严禁代理或 Fake-IP）
 DOMAIN-SUFFIX,gvcr9zaemdzh.com
 DOMAIN-SUFFIX,gvg-redsun.com
 DOMAIN-SUFFIX,gvgoo.com
@@ -72875,6 +72879,7 @@ DOMAIN-SUFFIX,purui020.com
 DOMAIN-SUFFIX,puruimachinery.com
 DOMAIN-SUFFIX,pusa123.com
 DOMAIN-SUFFIX,push-herbchem.com
+DOMAIN-SUFFIX,push.apple.com // APNs 系统推送通知直连
 DOMAIN-SUFFIX,push2u.com
 DOMAIN-SUFFIX,pushgrid.net
 DOMAIN-SUFFIX,pushi-ngp.com
@@ -82061,6 +82066,7 @@ DOMAIN-SUFFIX,siranbio.com
 DOMAIN-SUFFIX,sireda.com
 DOMAIN-SUFFIX,sirenyouxiang.com
 DOMAIN-SUFFIX,sirfang.com
+DOMAIN-SUFFIX,siri.apple.com // Siri 语音服务域名
 DOMAIN-SUFFIX,siriser.com
 DOMAIN-SUFFIX,sirweara.com
 DOMAIN-SUFFIX,siryin.com
@@ -82634,6 +82640,7 @@ DOMAIN-SUFFIX,smogfly.net
 DOMAIN-SUFFIX,smogflycloud.com
 DOMAIN-SUFFIX,smogflycloud.net
 DOMAIN-SUFFIX,smohan.net
+DOMAIN-SUFFIX,smoot.apple.com // Spotlight / Siri 搜索建议（切勿开启旧版 MitM）
 DOMAIN-SUFFIX,smoothgroup.cc
 DOMAIN-SUFFIX,smoreroll.com
 DOMAIN-SUFFIX,smovie168.com
@@ -110615,6 +110622,7 @@ DOMAIN-KEYWORD,.tmall.com
 DOMAIN-KEYWORD,alicdn
 DOMAIN-KEYWORD,alipay
 DOMAIN-KEYWORD,aliyun
+DOMAIN-KEYWORD,apple.com.edgekey.net // Apple Akamai 边缘直连
 DOMAIN-KEYWORD,baidu
 DOMAIN-KEYWORD,beplay
 DOMAIN-KEYWORD,bilibili
@@ -115727,10 +115735,15 @@ IP-CIDR,168.230.0.0/24,no-resolve
 IP-CIDR,169.254.0.0/16,no-resolve
 IP-CIDR,17.127.128.0/23,no-resolve
 IP-CIDR,17.127.130.0/24,no-resolve
+IP-CIDR,17.188.128.0/18,no-resolve // Apple APNs IPv4 号段
+IP-CIDR,17.188.20.0/23,no-resolve // Apple APNs IPv4 号段
 IP-CIDR,17.188.209.0/24,no-resolve
 IP-CIDR,17.188.210.0/23,no-resolve
 IP-CIDR,17.188.214.0/24,no-resolve
 IP-CIDR,17.235.160.0/20,no-resolve
+IP-CIDR,17.249.0.0/16,no-resolve // Apple APNs IPv4 号段
+IP-CIDR,17.252.0.0/16,no-resolve // Apple APNs IPv4 号段
+IP-CIDR,17.57.144.0/22,no-resolve // Apple APNs IPv4 号段
 IP-CIDR,17.80.0.0/17,no-resolve
 IP-CIDR,17.80.128.0/18,no-resolve
 IP-CIDR,17.80.192.0/19,no-resolve
@@ -121099,6 +121112,8 @@ IP-CIDR6,2403:2cc0::/32,no-resolve
 IP-CIDR6,2403:2f40::/32,no-resolve
 IP-CIDR6,2403:2fc0::/32,no-resolve
 IP-CIDR6,2403:300:13c0::/47,no-resolve
+IP-CIDR6,2403:300:a42::/48,no-resolve // Apple APNs IPv6 号段
+IP-CIDR6,2403:300:a51::/48,no-resolve // Apple APNs IPv6 号段
 IP-CIDR6,2403:3040::/32,no-resolve
 IP-CIDR6,2403:30c0::/32,no-resolve
 IP-CIDR6,2403:3140::/32,no-resolve
@@ -122738,6 +122753,7 @@ IP-CIDR6,2607:6b80:69::/48,no-resolve
 IP-CIDR6,2607:740:18::/48,no-resolve
 IP-CIDR6,2610:a1:3074::/46,no-resolve
 IP-CIDR6,2610:a1:3078::/46,no-resolve
+IP-CIDR6,2620:149:a44::/48,no-resolve // Apple APNs IPv6 号段
 IP-CIDR6,2620:171:32::/48,no-resolve
 IP-CIDR6,2620:171:5a:f0::/64,no-resolve
 IP-CIDR6,2620:171:fb::/48,no-resolve
@@ -122745,6 +122761,7 @@ IP-CIDR6,2a00:79e0:200:500::/56,no-resolve
 IP-CIDR6,2a00:79e0:ffe5:3a00::/56,no-resolve
 IP-CIDR6,2a00:79e1:abc:ab00::/56,no-resolve
 IP-CIDR6,2a00:8a05::/44,no-resolve
+IP-CIDR6,2a01:b740:a42::/48,no-resolve // Apple APNs IPv6 号段
 IP-CIDR6,2a01:b747:f4:11a::/64,no-resolve
 IP-CIDR6,2a01:ce9e:8000::/33,no-resolve
 IP-CIDR6,2a02:26f7:c400:4000::/64,no-resolve
