@@ -29,22 +29,17 @@ jobs:
           mkdir -p /tmp
           curl --fail --location --silent --show-error "https://raw.githubusercontent.com/Kianuni/AppleFlow/main/rules/surge/Siri-Direct.list" -o /tmp/Siri.list
           curl --fail --location --silent --show-error "https://raw.githubusercontent.com/Kianuni/AppleFlow/main/rules/surge/Apple-APNs-Direct.list" -o /tmp/Apple-APNs.list
-          curl --fail --location --silent --show-error "https://raw.githubusercontent.com/o-ocn/loon-rules/main/dist/Apple-Direct.lsr" -o /tmp/Apple.lsr
           test -s /tmp/Siri.list
           test -s /tmp/Apple-APNs.list
-          test -s /tmp/Apple.lsr
           {
             echo "# Apple rules (deduplicated)"
-            echo "# Generated from the three upstream sources below."
+            echo "# Generated from the two upstream sources below."
             echo
             echo "# ===== /tmp/Siri.list ====="
             cat /tmp/Siri.list
             echo
             echo "# ===== /tmp/Apple-APNs.list ====="
             cat /tmp/Apple-APNs.list
-            echo
-            echo "# ===== /tmp/Apple.lsr ====="
-            cat /tmp/Apple.lsr
           } | awk '
             {
               original = $0
@@ -74,7 +69,7 @@ jobs:
           count = len(rules)
           import re
           lines = [line for line in lines if not line.startswith(("# NAME:", "# SOURCE:", "# UPDATED:", "# SOURCES:", "# TOTAL:", "# GENERATED TOTAL:", "# GENERATED SOURCES:")) and not re.match(r"^# [A-Z0-9-]+: \d+$", line)]
-          header = ["# NAME: Apple", "# SOURCE: AppleFlow + o-ocn/loon-rules", "# UPDATED: " + datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"), "# SOURCES: Siri.list + Apple-APNs.list + Apple.lsr", *[f"# {kind}: {counts[kind]}" for kind in sorted(counts)], f"# TOTAL: {count}", ""]
+          header = ["# NAME: Apple", "# SOURCE: AppleFlow", "# UPDATED: " + datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"), "# SOURCES: Siri.list + Apple-APNs.list", *[f"# {kind}: {counts[kind]}" for kind in sorted(counts)], f"# TOTAL: {count}", ""]
           notes = ["# Apple rules (deduplicated and sorted)"]
           path.write_text("\n".join(header + notes + rules).rstrip() + "\n", encoding="utf-8")
           print(f"Generated Apple rules: {count}")
