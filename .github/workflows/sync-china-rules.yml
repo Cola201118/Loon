@@ -36,6 +36,8 @@ jobs:
               "ChinaMax_Domain.list": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/ChinaMax/ChinaMax_Domain.list",
               "ChinaASN.list": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/ChinaASN/ChinaASN.list",
               "Lan.list": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Loon/Lan/Lan.list",
+              "Siri-Direct.list": "https://raw.githubusercontent.com/Kianuni/AppleFlow/main/rules/surge/Siri-Direct.list",
+              "Apple-APNs-Direct.list": "https://raw.githubusercontent.com/Kianuni/AppleFlow/main/rules/surge/Apple-APNs-Direct.list",
           }
 
           rules = []
@@ -59,6 +61,14 @@ jobs:
 
               # ChinaMax_Domain.list is a domain-set file:
               # leading-dot entries are suffix matches; other entries are exact domains.
+              if name in ("Siri-Direct.list", "Apple-APNs-Direct.list"):
+                  entries = [
+                      line for line in entries
+                      if line.strip().lower() not in (
+                          "domain-suffix,applemusic.com",
+                          "domain-suffix,music.apple.com",
+                      )
+                  ]
               if name == "ChinaMax_Domain.list":
                   entries = [
                       "DOMAIN-SUFFIX," + line[1:] if line.startswith(".")
@@ -71,6 +81,7 @@ jobs:
               source_counts[name] = len(entries)
               rules.extend(entries)
 
+          # Apple Siri and APNs rules are included in the China subscription; Apple Music-exclusive rules are excluded.
           # Deduplicate only semantically identical rules. Domain values are
           # case-insensitive; USER-AGENT values and all trailing options are preserved.
           def rule_key(line):
@@ -103,7 +114,7 @@ jobs:
               "# NAME: China",
               "# SOURCE: blackmatrix7/ios_rule_script (Loon)",
               "# UPDATED: " + datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
-              "# SOURCES: ChinaMax.list + ChinaMax_Domain.list + ChinaASN.list + Lan.list",
+              "# SOURCES: ChinaMax.list + ChinaMax_Domain.list + ChinaASN.list + Lan.list + AppleFlow(Siri-Direct + Apple-APNs-Direct)",
               *[f"# {kind}: {type_counts[kind]}" for kind in sorted(type_counts)],
               "# TOTAL: " + str(len(unique)),
               "# ChinaMax_Domain entries converted to DOMAIN / DOMAIN-SUFFIX rules",
@@ -128,7 +139,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import re
-          sources = ("ChinaMax.list", "ChinaMax_Domain.list", "ChinaASN.list", "Lan.list")
+          sources = ("ChinaMax.list", "ChinaMax_Domain.list", "ChinaASN.list", "Lan.list", "Siri-Direct.list", "Apple-APNs-Direct.list")
           for name in sources:
               path = Path("/tmp") / name
               if not path.is_file() or path.stat().st_size == 0:
