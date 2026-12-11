@@ -1,16 +1,3 @@
 # Grok manual supplement
 # Local maintenance only — not from upstream.
-# Merged directly into AI.list by workflow (not written into Grok.list).
-# Edit this file to add/remove domains.
-
-DOMAIN-SUFFIX,grokusercontent.com
-DOMAIN,auth.x.ai
-DOMAIN,accounts.x.ai
-DOMAIN,api.x.ai
-DOMAIN,us.api.x.ai
-DOMAIN,cli-chat-proxy.grok.com
-DOMAIN,code.grok.com
-DOMAIN,assets.grok.com
-DOMAIN,management-api.x.ai
-DOMAIN,console.x.ai
-DOMAIN,status.x.ai
+# No manual Grok rules; Grok upstream remains unchanged.
