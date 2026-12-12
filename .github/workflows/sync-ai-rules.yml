@@ -4,7 +4,6 @@ on:
   push:
     paths:
       - ".github/workflows/sync-ai-rules.yml"
-      - "rules/AI/Grok.manual.list"
       - "rules/AI/Muse.manual.list"
   workflow_dispatch:
   schedule:
@@ -99,7 +98,7 @@ jobs:
                   f"# {title} rules",
                   f"# Source classification: {marker}",
                   "# Upstream: YUDIDIFEI/Scripts rule/Loon/AI/AI.list",
-                  f"# Local supplements: rules/AI/{supplement} (merged into AI.list only)",
+                  f"# Local supplement: {supplement} (merged into AI.list only)",
                   *section,
                   "",
               ]
@@ -107,7 +106,7 @@ jobs:
               print(f"{title}: extracted {len(rules)} upstream rules")
 
           extract("Meta AI / Muse / Llama / SAM", "/tmp/Muse.list", "Muse", "Muse.manual.list")
-          extract("xAI / Grok / Grokipedia", "/tmp/Grok.list", "Grok", "Grok.manual.list")
+          extract("xAI / Grok / Grokipedia", "/tmp/Grok.list", "Grok", "none (upstream-only)")
           PY
 
           # --- Merge into AI.list: upstream Grok/Muse + local manuals, deduplicated ---
@@ -140,14 +139,14 @@ jobs:
                       out.append(line.strip())
               return out
 
-          # Grok: upstream list + local manual (manual is NOT written into Grok.list)
-          grok_added = collect(Path("/tmp/Grok.list"), Path("rules/AI/Grok.manual.list"))
+          # Grok: upstream category only; no local manual rules
+          grok_added = collect(Path("/tmp/Grok.list"))
           # Muse: same pattern for consistency
           muse_added = collect(Path("/tmp/Muse.list"), Path("rules/AI/Muse.manual.list"))
 
           blocks = []
           if grok_added:
-              blocks.append("# ===== xAI / Grok (Grok.list + Grok.manual.list) =====")
+              blocks.append("# ===== xAI / Grok (upstream Grok.list) =====")
               blocks.extend(grok_added)
           if muse_added:
               blocks.append("# ===== Meta AI / Muse (Muse.list + Muse.manual.list) =====")
@@ -172,7 +171,7 @@ jobs:
           count = len(rules)
           import re
           lines = [line for line in lines if not line.startswith(("# NAME:", "# SOURCE:", "# UPDATED:", "# SOURCES:", "# TOTAL:")) and not re.match(r"^# [A-Z0-9-]+: \d+$", line)]
-          header = ["# NAME: AI", "# SOURCE: OpenAI + Gemini + Grok + Muse", "# UPDATED: " + datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"), "# SOURCES: OpenAI-NoResolve.list + Gemini.list + Grok.list + Grok.manual.list + Muse.list + Muse.manual.list", *[f"# {kind}: {counts[kind]}" for kind in sorted(counts)], f"# TOTAL: {count}", ""]
+          header = ["# NAME: AI", "# SOURCE: OpenAI + Gemini + Grok + Muse", "# UPDATED: " + datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"), "# SOURCES: OpenAI-NoResolve.list + Gemini.list + Grok.list + Muse.list + Muse.manual.list", *[f"# {kind}: {counts[kind]}" for kind in sorted(counts)], f"# TOTAL: {count}", ""]
           notes = ["# AI rules (OpenAI + Gemini + Grok + Muse, deduplicated and sorted)"]
           path.write_text("\n".join([*header, *notes, *rules]).rstrip() + "\n", encoding="utf-8")
           print(f"AI.list actual rule count: {count}")
@@ -231,7 +230,7 @@ jobs:
               for line in Path("rules/AI.list").read_text(encoding="utf-8").splitlines()
               if line.strip() and not line.lstrip().startswith("#")
           }
-          for filename in ("/tmp/Grok.list", "rules/AI/Grok.manual.list", "/tmp/Muse.list", "rules/AI/Muse.manual.list"):
+          for filename in ("/tmp/Grok.list", "/tmp/Muse.list", "rules/AI/Muse.manual.list"):
               for line in (Path(filename)).read_text(encoding="utf-8").splitlines():
                   if line.strip() and not line.lstrip().startswith("#"):
                       if normalize(line.split("//", 1)[0].strip()) not in ai_rules:
