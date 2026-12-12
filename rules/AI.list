@@ -1,7 +1,7 @@
 # NAME: AI
 # SOURCE: OpenAI + Gemini + Grok + Muse
 # UPDATED: 2026-12-11 09:52:36 UTC
-# SOURCES: OpenAI-NoResolve.list + Gemini.list + Grok.list + Grok.manual.list + Muse.list + Muse.manual.list
+# SOURCES: OpenAI-NoResolve.list + Gemini.list + Grok.list + Muse.list + Muse.manual.list
 # DOMAIN: 33
 # DOMAIN-SUFFIX: 70
 # IP-CIDR: 874
