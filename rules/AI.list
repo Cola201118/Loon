@@ -1,11 +1,11 @@
 # NAME: AI
 # SOURCE: OpenAI + Gemini + Grok + Muse
-# UPDATED: 2026-12-15 01:59:13 UTC
+# UPDATED: 2026-12-16 01:27:45 UTC
 # SOURCES: OpenAI-NoResolve.list + Gemini.list + Grok.list + Muse.list + Muse.manual.list
 # DOMAIN: 39
-# DOMAIN-SUFFIX: 70
+# DOMAIN-SUFFIX: 71
 # IP-CIDR: 863
-# TOTAL: 972
+# TOTAL: 973
 
 # AI rules (OpenAI + Gemini + Grok + Muse, deduplicated and sorted)
 DOMAIN,accountscenter.meta.com
@@ -69,6 +69,7 @@ DOMAIN-SUFFIX,deepmind.google
 DOMAIN-SUFFIX,ecto1.ai
 DOMAIN-SUFFIX,flow.google
 DOMAIN-SUFFIX,flow.google.com
+DOMAIN-SUFFIX,g.ai
 DOMAIN-SUFFIX,geller-pa.googleapis.com
 DOMAIN-SUFFIX,gemini.google
 DOMAIN-SUFFIX,gemini.google.com
