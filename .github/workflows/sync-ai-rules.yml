@@ -157,7 +157,7 @@ jobs:
               ai_path.write_text(text, encoding="utf-8")
               print(f"AI.list merged: +{len(muse_added)} Muse")
           else:
-              print("AI.list already contains all Grok/Muse rules")
+              print("AI.list already contains all Muse rules")
           PY
           python3 - <<'PY'
           from pathlib import Path
@@ -242,7 +242,7 @@ jobs:
                       if normalize(line.split("//", 1)[0].strip()) not in ai_rules:
                           raise SystemExit(f"AI.list is missing a rule from {filename}: {line}")
 
-          for name in ("AI.list", "/tmp/Muse.list", "/tmp/Grok.list"):
+          for name in ("AI.list", "/tmp/Muse.list"):
               path = Path(name) if name.startswith("/tmp/") else Path("rules") / name
               if not path.is_file() or path.stat().st_size == 0:
                   raise SystemExit(f"{name} is missing or empty")
