@@ -32,9 +32,9 @@ jobs:
           test -s /tmp/OpenAI-NoResolve.list
           test -s /tmp/Gemini.list
           {
-            echo "# AI rules (OpenAI + Gemini + Grok + Muse, deduplicated)"
+            echo "# AI rules (OpenAI + Gemini + Muse, deduplicated)"
             echo "# OpenAI source preserves no-resolve IP rules."
-            echo "# Grok/Muse sections are appended after standalone extract."
+            echo "# Muse section is filtered to Muse-relevant endpoints and appended after extraction."
             cat /tmp/OpenAI-NoResolve.list
             echo
             cat /tmp/Gemini.list
@@ -55,7 +55,7 @@ jobs:
           ' > rules/AI.list
 
 
-      - name: Extract standalone Muse and Grok rules
+      - name: Extract Muse rules
         shell: bash
         run: |
           set -euo pipefail
@@ -90,6 +90,13 @@ jobs:
                           if source[i].startswith("# ") and source[i][2:] in headings), len(source))
               section = source[start:end]
               rules = [line for line in section if line.strip() and not line.lstrip().startswith("#")]
+              muse_allowlist = {
+                  "domain,accountscenter.meta.com", "domain,auth.meta.com",
+                  "domain-suffix,ecto1.ai", "domain-suffix,meta.ai",
+                  "domain-suffix,metaaiusercontent.com", "domain-suffix,metaaivm.com",
+                  "domain-suffix,muse.ai",
+              }
+              rules = [line for line in rules if "".join(line.lower().split()) in muse_allowlist]
               if not rules:
                   raise SystemExit(f"Upstream section {marker!r} contains no rules")
               if any("," not in line for line in rules):
@@ -99,17 +106,17 @@ jobs:
                   f"# Source classification: {marker}",
                   "# Upstream: YUDIDIFEI/Scripts rule/Loon/AI/AI.list",
                   f"# Local supplement: {supplement} (merged into AI.list only)",
-                  *section,
+                  *[line for line in section if not line.strip() or line.lstrip().startswith("#")
+                    or "".join(line.lower().split()) in muse_allowlist],
                   "",
               ]
               Path(output).write_text("\n".join(output_lines), encoding="utf-8")
               print(f"{title}: extracted {len(rules)} upstream rules")
 
           extract("Meta AI / Muse / Llama / SAM", "/tmp/Muse.list", "Muse", "Muse.manual.list")
-          extract("xAI / Grok / Grokipedia", "/tmp/Grok.list", "Grok", "none (upstream-only)")
           PY
 
-          # --- Merge into AI.list: upstream Grok/Muse + local manuals, deduplicated ---
+          # --- Merge into AI.list: filtered Muse upstream + local supplement, deduplicated ---
           python3 - <<'PY'
           from pathlib import Path
 
@@ -139,15 +146,9 @@ jobs:
                       out.append(line.strip())
               return out
 
-          # Grok: upstream category only; no local manual rules
-          grok_added = collect(Path("/tmp/Grok.list"))
-          # Muse: same pattern for consistency
           muse_added = collect(Path("/tmp/Muse.list"), Path("rules/AI/Muse.manual.list"))
 
           blocks = []
-          if grok_added:
-              blocks.append("# ===== xAI / Grok (upstream Grok.list) =====")
-              blocks.extend(grok_added)
           if muse_added:
               blocks.append("# ===== Meta AI / Muse (Muse.list + Muse.manual.list) =====")
               blocks.extend(muse_added)
@@ -155,9 +156,9 @@ jobs:
           if blocks:
               text = ai_path.read_text(encoding="utf-8").rstrip() + "\n\n" + "\n".join(blocks) + "\n"
               ai_path.write_text(text, encoding="utf-8")
-              print(f"AI.list merged: +{len(grok_added)} Grok, +{len(muse_added)} Muse")
+              print(f"AI.list merged: +{len(muse_added)} Muse")
           else:
-              print("AI.list already contains all Grok/Muse rules")
+              print("AI.list already contains all Muse rules")
           PY
           python3 - <<'PY'
           from pathlib import Path
@@ -171,8 +172,8 @@ jobs:
           count = len(rules)
           import re
           lines = [line for line in lines if not line.startswith(("# NAME:", "# SOURCE:", "# UPDATED:", "# SOURCES:", "# TOTAL:")) and not re.match(r"^# [A-Z0-9-]+: \d+$", line)]
-          header = ["# NAME: AI", "# SOURCE: OpenAI + Gemini + Grok + Muse", "# UPDATED: " + datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"), "# SOURCES: OpenAI-NoResolve.list + Gemini.list + Grok.list + Muse.list + Muse.manual.list", *[f"# {kind}: {counts[kind]}" for kind in sorted(counts)], f"# TOTAL: {count}", ""]
-          notes = ["# AI rules (OpenAI + Gemini + Grok + Muse, deduplicated and sorted)"]
+          header = ["# NAME: AI", "# SOURCE: OpenAI + Gemini + Muse", "# UPDATED: " + datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"), "# SOURCES: OpenAI-NoResolve.list + Gemini.list + Muse.list + Muse.manual.list", *[f"# {kind}: {counts[kind]}" for kind in sorted(counts)], f"# TOTAL: {count}", ""]
+          notes = ["# AI rules (OpenAI + Gemini + Muse, deduplicated and sorted)"]
           path.write_text("\n".join([*header, *notes, *rules]).rstrip() + "\n", encoding="utf-8")
           print(f"AI.list actual rule count: {count}")
           PY
@@ -217,11 +218,17 @@ jobs:
 
           for marker, filename in (
               ("Meta AI / Muse / Llama / SAM", "/tmp/Muse.list"),
-              ("xAI / Grok / Grokipedia", "/tmp/Grok.list"),
           ):
               actual = [line.strip() for line in (Path(filename)).read_text(encoding="utf-8").splitlines()
                         if line.strip() and not line.lstrip().startswith("#")]
               expected = upstream_rules(marker)
+              muse_allowlist = {
+                  "domain,accountscenter.meta.com", "domain,auth.meta.com",
+                  "domain-suffix,ecto1.ai", "domain-suffix,meta.ai",
+                  "domain-suffix,metaaiusercontent.com", "domain-suffix,metaaivm.com",
+                  "domain-suffix,muse.ai",
+              }
+              expected = [line for line in expected if normalize(line) in muse_allowlist]
               if [normalize(x) for x in actual] != [normalize(x) for x in expected]:
                   raise SystemExit(f"{filename} does not match its complete upstream category: expected {len(expected)}, got {len(actual)}")
 
@@ -230,13 +237,13 @@ jobs:
               for line in Path("rules/AI.list").read_text(encoding="utf-8").splitlines()
               if line.strip() and not line.lstrip().startswith("#")
           }
-          for filename in ("/tmp/Grok.list", "/tmp/Muse.list", "rules/AI/Muse.manual.list"):
+          for filename in ("/tmp/Muse.list", "rules/AI/Muse.manual.list"):
               for line in (Path(filename)).read_text(encoding="utf-8").splitlines():
                   if line.strip() and not line.lstrip().startswith("#"):
                       if normalize(line.split("//", 1)[0].strip()) not in ai_rules:
                           raise SystemExit(f"AI.list is missing a rule from {filename}: {line}")
 
-          for name in ("AI.list", "/tmp/Muse.list", "/tmp/Grok.list"):
+          for name in ("AI.list", "/tmp/Muse.list"):
               path = Path(name) if name.startswith("/tmp/") else Path("rules") / name
               if not path.is_file() or path.stat().st_size == 0:
                   raise SystemExit(f"{name} is missing or empty")

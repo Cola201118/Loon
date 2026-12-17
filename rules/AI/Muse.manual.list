@@ -1,11 +1,5 @@
 # Muse manual supplement
-# Not from upstream. Maintained locally in this file only; Muse.list stays upstream-only.
-# Merged into AI.list by workflow after each sync; never appended to Muse.list.
-# Edit this file to add/remove Meta AI / Muse domains without fighting the extractor.
+# Only Muse-specific endpoint not already supplied by the upstream Muse section.
+# Merged into AI.list by workflow after each sync; upstream category is allowlist-filtered.
 
-DOMAIN-SUFFIX,meta.com
-DOMAIN-SUFFIX,museai.com
 DOMAIN-SUFFIX,ecto1.ai
-DOMAIN-SUFFIX,llamameta.net
-DOMAIN-SUFFIX,metademolab.com
-DOMAIN,ep7.facebook.com
