@@ -1,15 +1,15 @@
 # NAME: Proxy
 # SOURCE: blackmatrix7/ios_rule_script (upstream; not mirrored)
-# GENERATED: 2026-12-17 01:39:55 UTC
+# GENERATED: 2026-12-17 20:27:21 UTC
 # SOURCES: Proxy.list, Proxy_Domain.list, GitHub.list, Google.list, Telegram.list, Instagram.list, Twitter.list, Steam.list
 # DOMAIN: 11
 # DOMAIN-KEYWORD: 33
-# DOMAIN-SUFFIX: 7527
+# DOMAIN-SUFFIX: 7531
 # IP-ASN: 5
 # IP-CIDR: 119
 # IP-CIDR6: 7
 # USER-AGENT: 11
-# TOTAL: 7713
+# TOTAL: 7717
 # Proxy_Domain entries converted to DOMAIN / DOMAIN-SUFFIX
 
 DOMAIN,api.imem.app
@@ -2953,6 +2953,8 @@ DOMAIN-SUFFIX,greenvpn.net
 DOMAIN-SUFFIX,greenvpn.org
 DOMAIN-SUFFIX,gridaware.app
 DOMAIN-SUFFIX,grindr.com
+DOMAIN-SUFFIX,grok.com
+DOMAIN-SUFFIX,grokipedia.com
 DOMAIN-SUFFIX,grotty-monday.com
 DOMAIN-SUFFIX,ground.news
 DOMAIN-SUFFIX,gs-discuss.com
@@ -4150,6 +4152,7 @@ DOMAIN-SUFFIX,merlinblog.xyz
 DOMAIN-SUFFIX,meshrep.com
 DOMAIN-SUFFIX,mesotw.com
 DOMAIN-SUFFIX,messenger.com
+DOMAIN-SUFFIX,meta.com
 DOMAIN-SUFFIX,metacafe.com
 DOMAIN-SUFFIX,metacubex.one
 DOMAIN-SUFFIX,metafilter.com
@@ -7230,6 +7233,7 @@ DOMAIN-SUFFIX,wzyboy.im
 DOMAIN-SUFFIX,x-art.com
 DOMAIN-SUFFIX,x-berry.com
 DOMAIN-SUFFIX,x-wall.org
+DOMAIN-SUFFIX,x.ai
 DOMAIN-SUFFIX,x.co
 DOMAIN-SUFFIX,x.com
 DOMAIN-SUFFIX,x.company
