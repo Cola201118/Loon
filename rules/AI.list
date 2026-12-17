@@ -1,11 +1,11 @@
 # NAME: AI
 # SOURCE: OpenAI + Gemini + Muse
-# UPDATED: 2026-12-18 00:00:00 UTC
+# UPDATED: 2026-12-17 20:27:28 UTC
 # SOURCES: OpenAI-NoResolve.list + Gemini.list + Muse.list + Muse.manual.list
 # DOMAIN: 35
-# DOMAIN-SUFFIX: 58
+# DOMAIN-SUFFIX: 59
 # IP-CIDR: 863
-# TOTAL: 956
+# TOTAL: 957
 
 # AI rules (OpenAI + Gemini + Muse, deduplicated and sorted)
 DOMAIN,accountscenter.meta.com
@@ -94,6 +94,7 @@ DOMAIN-SUFFIX,opal.google.com
 DOMAIN-SUFFIX,openai.com
 DOMAIN-SUFFIX,openai.com.cdn.cloudflare.net
 DOMAIN-SUFFIX,openai.org
+DOMAIN-SUFFIX,openaifoundation.org
 DOMAIN-SUFFIX,openaimerge.com
 DOMAIN-SUFFIX,proactivebackend-pa.googleapis.com
 DOMAIN-SUFFIX,robinfrontend-pa.googleapis.com
