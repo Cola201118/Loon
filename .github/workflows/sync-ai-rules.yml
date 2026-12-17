@@ -106,7 +106,8 @@ jobs:
                   f"# Source classification: {marker}",
                   "# Upstream: YUDIDIFEI/Scripts rule/Loon/AI/AI.list",
                   f"# Local supplement: {supplement} (merged into AI.list only)",
-                  *section,
+                  *[line for line in section if not line.strip() or line.lstrip().startswith("#")
+                    or "".join(line.lower().split()) in muse_allowlist],
                   "",
               ]
               Path(output).write_text("\n".join(output_lines), encoding="utf-8")
