@@ -28,16 +28,13 @@ jobs:
         run: |
           set -euo pipefail
           curl --fail --location --silent --show-error "https://raw.githubusercontent.com/poohyeban/loon-rules/main/rules/OpenAI/OpenAI-NoResolve.list" -o /tmp/OpenAI-NoResolve.list
-          curl --fail --location --silent --show-error "https://raw.githubusercontent.com/VPSDance/ai-proxy-rules/main/rules/loon/google-ai.list" -o /tmp/Gemini.list
           test -s /tmp/OpenAI-NoResolve.list
-          test -s /tmp/Gemini.list
           {
-            echo "# AI rules (OpenAI + Gemini + Muse, deduplicated)"
+            echo "# AI rules (OpenAI + Muse, deduplicated)"
             echo "# OpenAI source preserves no-resolve IP rules."
             echo "# Muse section is filtered to Muse-relevant endpoints and appended after extraction."
             cat /tmp/OpenAI-NoResolve.list
             echo
-            cat /tmp/Gemini.list
           } | awk '
             {
               original = $0
@@ -172,8 +169,8 @@ jobs:
           count = len(rules)
           import re
           lines = [line for line in lines if not line.startswith(("# NAME:", "# SOURCE:", "# UPDATED:", "# SOURCES:", "# TOTAL:")) and not re.match(r"^# [A-Z0-9-]+: \d+$", line)]
-          header = ["# NAME: AI", "# SOURCE: OpenAI + Gemini + Muse", "# UPDATED: " + datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"), "# SOURCES: OpenAI-NoResolve.list + Gemini.list + Muse.list + Muse.manual.list", *[f"# {kind}: {counts[kind]}" for kind in sorted(counts)], f"# TOTAL: {count}", ""]
-          notes = ["# AI rules (OpenAI + Gemini + Muse, deduplicated and sorted)"]
+          header = ["# NAME: AI", "# SOURCE: OpenAI + Muse", "# UPDATED: " + datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"), "# SOURCES: OpenAI-NoResolve.list + Muse.list + Muse.manual.list", *[f"# {kind}: {counts[kind]}" for kind in sorted(counts)], f"# TOTAL: {count}", ""]
+          notes = ["# AI rules (OpenAI + Muse, deduplicated and sorted)"]
           path.write_text("\n".join([*header, *notes, *rules]).rstrip() + "\n", encoding="utf-8")
           print(f"AI.list actual rule count: {count}")
           PY
