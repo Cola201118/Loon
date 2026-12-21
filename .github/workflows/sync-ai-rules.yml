@@ -1,4 +1,5 @@
 name: Sync upstream AI rules
+# Verification rerun: execute from the latest main revision after resolving the prior concurrent update.
 
 on:
   push:
