@@ -1,11 +1,11 @@
 # NAME: AI
 # SOURCE: OpenAI + Muse
-# UPDATED: 2026-12-22 01:03:00 UTC
+# UPDATED: 2026-12-21 17:09:04 UTC
 # SOURCES: OpenAI-NoResolve.list + Muse.list + Muse.manual.list
 # DOMAIN: 14
-# DOMAIN-SUFFIX: 24
+# DOMAIN-SUFFIX: 22
 # IP-CIDR: 863
-# TOTAL: 901
+# TOTAL: 899
 
 # AI rules (OpenAI + Muse, deduplicated and sorted)
 DOMAIN,accountscenter.meta.com
@@ -22,14 +22,12 @@ DOMAIN,openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net
 DOMAIN,openaicom.imgix.net
 DOMAIN,openaicomproductionae4b.blob.core.windows.net
 DOMAIN,production-openaicom-storage.azureedge.net
-DOMAIN-SUFFIX,ai.studio
 DOMAIN-SUFFIX,chat.com
 DOMAIN-SUFFIX,chatgpt.com
 DOMAIN-SUFFIX,chatgpt.livekit.cloud
 DOMAIN-SUFFIX,chatgpt.site
 DOMAIN-SUFFIX,crixet.com
 DOMAIN-SUFFIX,ecto1.ai
-DOMAIN-SUFFIX,g.ai
 DOMAIN-SUFFIX,host.livekit.cloud
 DOMAIN-SUFFIX,meta.ai
 DOMAIN-SUFFIX,metaaiusercontent.com
