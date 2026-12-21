@@ -1,15 +1,15 @@
 # NAME: Proxy
 # SOURCE: blackmatrix7/ios_rule_script (upstream; not mirrored)
-# GENERATED: 2026-12-21 02:03:10 UTC
+# GENERATED: 2026-12-21 17:07:59 UTC
 # SOURCES: Proxy.list, Proxy_Domain.list, GitHub.list, Google.list, Telegram.list, Instagram.list, Twitter.list, Steam.list
 # DOMAIN: 11
 # DOMAIN-KEYWORD: 33
-# DOMAIN-SUFFIX: 7531
+# DOMAIN-SUFFIX: 7532
 # IP-ASN: 5
 # IP-CIDR: 119
 # IP-CIDR6: 7
 # USER-AGENT: 11
-# TOTAL: 7717
+# TOTAL: 7718
 # Proxy_Domain entries converted to DOMAIN / DOMAIN-SUFFIX
 
 DOMAIN,api.imem.app
@@ -1607,6 +1607,7 @@ DOMAIN-SUFFIX,deck.new
 DOMAIN-SUFFIX,decodet.co
 DOMAIN-SUFFIX,deepai.org
 DOMAIN-SUFFIX,deepdiscount.com
+DOMAIN-SUFFIX,deepmind.com
 DOMAIN-SUFFIX,deezer.com
 DOMAIN-SUFFIX,definebabe.com
 DOMAIN-SUFFIX,deja.com
