@@ -1,5 +1,0 @@
-# Muse manual supplement
-# Only Muse-specific endpoint not already supplied by the upstream Muse section.
-# Merged into AI.list by workflow after each sync; upstream category is allowlist-filtered.
-
-DOMAIN-SUFFIX,ecto1.ai
