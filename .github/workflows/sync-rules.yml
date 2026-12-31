@@ -24,14 +24,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl -fL --retry 3 --retry-delay 5 "https://magicrule.pages.dev/data/_shared/artifacts/China_rules_25adbc0394103807.list" -o /tmp/china.list
           curl -fL --retry 3 --retry-delay 5 "https://magicrule.pages.dev/data/_shared/artifacts/Lan_rules_a7096f98ad43c9dc.list" -o /tmp/lan.list
           curl -fL --retry 3 --retry-delay 5 "https://magicrule.pages.dev/data/_shared/artifacts/AppleDirect_rules_f5e4fe91ff60b5d6.list" -o /tmp/apple.list
+          curl -fL --retry 3 --retry-delay 5 "https://magicrule.pages.dev/data/_shared/artifacts/China_rules_25adbc0394103807.list" -o /tmp/china.list
 
           python3 - <<'PY'
           from pathlib import Path
 
-          sources = [Path("/tmp/china.list"), Path("/tmp/lan.list"), Path("/tmp/apple.list")]
+          sources = [Path("/tmp/lan.list"), Path("/tmp/apple.list"), Path("/tmp/china.list")]
           lines = []
           seen = set()
 
