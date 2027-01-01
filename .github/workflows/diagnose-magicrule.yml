@@ -1,4 +1,4 @@
-name: Diagnose MagicRule LAN URL
+name: Diagnose MagicRule sources
 
 on:
   push:
@@ -13,25 +13,37 @@ jobs:
   diagnose:
     runs-on: ubuntu-latest
     steps:
-      - name: Compare GET responses
+      - name: Compare GET responses for all three sources
         shell: bash
         run: |
           set -u
-          URL="https://magicrule.pages.dev/data/_shared/artifacts/Lan_rules_a7096f98ad43c9dc.list"
 
           probe() {
-            label="$1"
-            shift
-            echo "===== $label ====="
-            curl -sS -L --max-time 30 "$@" -D /tmp/headers.txt -o /tmp/body.txt \
-              -w 'HTTP_STATUS=%{http_code}\nFINAL_URL=%{url_effective}\nREDIRECTS=%{num_redirects}\nREMOTE_IP=%{remote_ip}\n' \
-              "$URL" || echo "CURL_EXIT=$?"
-            sed -n '1,25p' /tmp/headers.txt
-            echo "--- response body (first 500 bytes) ---"
-            head -c 500 /tmp/body.txt || true
+            source="$1"
+            url="$2"
             echo
+            echo "========== SOURCE: $source =========="
+            for mode in DEFAULT DESCRIPTIVE_USER_AGENT BROWSER_USER_AGENT; do
+              echo
+              echo "----- REQUEST: $mode -----"
+              headers="/tmp/${source}-${mode}-headers.txt"
+              body="/tmp/${source}-${mode}-body.txt"
+              args=()
+              if [ "$mode" = "DESCRIPTIVE_USER_AGENT" ]; then
+                args=(-H "User-Agent: Cola201118-Loon-Rules-Sync/1.0")
+              elif [ "$mode" = "BROWSER_USER_AGENT" ]; then
+                args=(-H "User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
+              fi
+              curl -sS -L --max-time 30 "${args[@]}" -D "$headers" -o "$body" \
+                -w 'HTTP_STATUS=%{http_code}\nFINAL_URL=%{url_effective}\nREDIRECTS=%{num_redirects}\nREMOTE_IP=%{remote_ip}\nDOWNLOAD_BYTES=%{size_download}\n' \
+                "$url" || echo "CURL_EXIT=$?"
+              sed -n '1,25p' "$headers"
+              echo "--- response body (first 300 bytes) ---"
+              head -c 300 "$body" || true
+              echo
+            done
           }
 
-          probe "DEFAULT_CURL"
-          probe "DESCRIPTIVE_USER_AGENT" -H "User-Agent: Cola201118-Loon-Rules-Sync/1.0"
-          probe "BROWSER_USER_AGENT" -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+          probe "LAN" "https://magicrule.pages.dev/data/_shared/artifacts/Lan_rules_a7096f98ad43c9dc.list"
+          probe "APPLE_DIRECT" "https://magicrule.pages.dev/data/_shared/artifacts/AppleDirect_rules_f5e4fe91ff60b5d6.list"
+          probe "CHINA" "https://magicrule.pages.dev/data/_shared/artifacts/China_rules_25adbc0394103807.list"
