@@ -11,37 +11,31 @@ permissions:
 
 jobs:
   diagnose:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.runner }}
     steps:
-      - name: Compare GET responses for all three sources
+      - name: Show runner region and compare source responses
         shell: bash
         run: |
           set -u
+          echo "RUNNER_OS=$RUNNER_OS"
+          echo "RUNNER_ARCH=$RUNNER_ARCH"
 
           probe() {
             source="$1"
             url="$2"
             echo
             echo "========== SOURCE: $source =========="
-            for mode in DEFAULT DESCRIPTIVE_USER_AGENT BROWSER_USER_AGENT; do
-              echo
-              echo "----- REQUEST: $mode -----"
-              headers="/tmp/${source}-${mode}-headers.txt"
-              body="/tmp/${source}-${mode}-body.txt"
-              args=()
-              if [ "$mode" = "DESCRIPTIVE_USER_AGENT" ]; then
-                args=(-H "User-Agent: Cola201118-Loon-Rules-Sync/1.0")
-              elif [ "$mode" = "BROWSER_USER_AGENT" ]; then
-                args=(-H "User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
-              fi
-              curl -sS -L --max-time 30 "${args[@]}" -D "$headers" -o "$body" \
-                -w 'HTTP_STATUS=%{http_code}\nFINAL_URL=%{url_effective}\nREDIRECTS=%{num_redirects}\nREMOTE_IP=%{remote_ip}\nDOWNLOAD_BYTES=%{size_download}\n' \
-                "$url" || echo "CURL_EXIT=$?"
-              sed -n '1,25p' "$headers"
-              echo "--- response body (first 300 bytes) ---"
-              head -c 300 "$body" || true
-              echo
-            done
+            curl -sS -L --max-time 30 -D "/tmp/${source}-headers.txt" -o "/tmp/${source}-body.txt" \
+              -w 'HTTP_STATUS=%{http_code}\nFINAL_URL=%{url_effective}\nREDIRECTS=%{num_redirects}\nREMOTE_IP=%{remote_ip}\nDOWNLOAD_BYTES=%{size_download}\n' \
+              "$url" || echo "CURL_EXIT=$?"
+            sed -n '1,25p' "/tmp/${source}-headers.txt"
+            echo "--- response body (first 200 bytes) ---"
+            head -c 200 "/tmp/${source}-body.txt" || true
+            echo
           }
 
           probe "LAN" "https://magicrule.pages.dev/data/_shared/artifacts/Lan_rules_a7096f98ad43c9dc.list"
