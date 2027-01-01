@@ -1,0 +1,37 @@
+name: Diagnose MagicRule LAN URL
+
+on:
+  push:
+    paths:
+      - ".github/workflows/diagnose-magicrule.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Compare GET responses
+        shell: bash
+        run: |
+          set -u
+          URL="https://magicrule.pages.dev/data/_shared/artifacts/Lan_rules_a7096f98ad43c9dc.list"
+
+          probe() {
+            label="$1"
+            shift
+            echo "===== $label ====="
+            curl -sS -L --max-time 30 "$@" -D /tmp/headers.txt -o /tmp/body.txt \
+              -w 'HTTP_STATUS=%{http_code}\nFINAL_URL=%{url_effective}\nREDIRECTS=%{num_redirects}\nREMOTE_IP=%{remote_ip}\n' \
+              "$URL" || echo "CURL_EXIT=$?"
+            sed -n '1,25p' /tmp/headers.txt
+            echo "--- response body (first 500 bytes) ---"
+            head -c 500 /tmp/body.txt || true
+            echo
+          }
+
+          probe "DEFAULT_CURL"
+          probe "DESCRIPTIVE_USER_AGENT" -H "User-Agent: Cola201118-Loon-Rules-Sync/1.0"
+          probe "BROWSER_USER_AGENT" -H "User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
