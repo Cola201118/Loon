@@ -1,6 +1,14 @@
 # AI rules for Loon: Muse + OpenAI + Gemini (magicrule)
 # Merged by Muse, synced every 2 days
+# Sources: Muse (repo), OpenAI (magicrule), Gemini (magicrule)
 # COUNT: 139
+# DOMAIN-SUFFIX: 65
+# DOMAIN: 58
+# DOMAIN-KEYWORD: 7
+# PROCESS-NAME: 4
+# IP-CIDR: 3
+# IP-CIDR6: 1
+# IP-ASN: 1
 DOMAIN-SUFFIX,cdninstagram.com
 DOMAIN-SUFFIX,facebook.com
 DOMAIN-SUFFIX,fbcdn.net

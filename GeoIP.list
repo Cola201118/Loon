@@ -1,3 +1,4 @@
-# GeoIP CN direct
+# GeoIP rules for Loon: CN direct
 # COUNT: 1
+# GEOIP: 1
 GEOIP,CN
