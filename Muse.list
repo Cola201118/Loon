@@ -1,6 +1,7 @@
 # Muse
 # Meta Muse (muse.ai) routing rules for Loon
 # Policy is set in Loon when subscribing
+# COUNT: 8
 DOMAIN-SUFFIX,cdninstagram.com
 DOMAIN-SUFFIX,facebook.com
 DOMAIN-SUFFIX,fbcdn.net
